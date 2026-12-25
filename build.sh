@@ -20,4 +20,7 @@ codesign -s - --force "$base"
 codesign --verify --deep --strict "$base"
 
 ditto --norsrc --noextattr "$base" "$output/Krill Tree.app"
+# A synced Documents folder can attach Finder metadata to a new bundle
+# during the copy, even when ditto skips the original extended attributes.
+xattr -d com.apple.FinderInfo "$output/Krill Tree.app" 2>/dev/null || true
 codesign --verify --deep --strict "$output/Krill Tree.app"
