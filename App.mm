@@ -29,6 +29,7 @@ static NSString *webPath;
     });
 }
 -(void)refresh:(id)sender{[self run:YES];}
+-(void)words:(id)sender{[web evaluateJavaScript:@"showWords()" completionHandler:nil];}
 -(void)info:(id)sender{[web evaluateJavaScript:@"showMethod()" completionHandler:nil];}
 -(void)run:(BOOL)online {
     if(busy)return;
@@ -143,6 +144,7 @@ static NSString *webPath;
     queue=dispatch_queue_create("local.krilltree.analysis",DISPATCH_QUEUE_SERIAL);
     NSMenu *bar=[NSMenu new];
     NSMenu *app=[[NSMenu alloc]initWithTitle:@"Krill Tree"];[bar addItemWithTitle:@"Krill Tree" action:NULL keyEquivalent:@""].submenu=app;
+    [app addItemWithTitle:@"Word list…" action:@selector(words:) keyEquivalent:@"l"].target=self;
     [app addItemWithTitle:@"How Krill Tree works" action:@selector(info:) keyEquivalent:@"?"].target=self;
     [app addItemWithTitle:@"Refresh dives" action:@selector(refresh:) keyEquivalent:@"r"].target=self;
     [app addItem:NSMenuItem.separatorItem];

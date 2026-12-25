@@ -9,3 +9,4 @@ for file in ui/*.js Witness.js; do node --check "$file"; done
 node verified.test.cjs
 node trials.test.cjs
 node cluster.test.cjs
+node words.test.cjs

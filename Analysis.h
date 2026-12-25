@@ -150,6 +150,14 @@ public:
             tree.reset();
             return run(days,strict,notify,YES);
         }
-        return r;
+        // Complete the Daily shortcuts for both fresh reports and 5.0 caches.
+        // The other three Daily spellings are already in the classic set.
+        NSMutableDictionary *words=[r[@"words"] mutableCopy];
+        for(NSString *w in @[@"tonos",@"toros",@"tonas",@"tunos"]){
+            if(!words[w])words[w]=details(*tree,pack(str(w)),strict);
+        }
+        NSMutableDictionary *display=[r mutableCopy];
+        display[@"words"]=words;
+        return display;
     }
 };

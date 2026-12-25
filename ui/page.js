@@ -46,8 +46,14 @@ function notice(msg){
  clearTimeout(lastNotice);lastNotice=setTimeout(()=>t.classList.remove('open'),2600);
 }
 function show(html){const dia=$('#popup');dia.innerHTML=ib('close','close','Close')+html;dia.showModal();dia.scrollTop=0}
-function showMethod(){show(methodology())}
-function resetGroup(){state.group=0;state.point=null}
+function showMethod(){if(!$('#popup').open)show(methodology())}
+function resetGroup(){state.group=null;state.point=null}
+function openWord(word,view){
+ if(!state.d){notice(busy||'Refresh the archive to explore words.');return}
+ clearTimeout(delay);waiting='';state.view=view;
+ if(state.d.words[word]){choose(word);return}
+ state.draft=word;draw();predict();
+}
 function choose(word){
  clearTimeout(delay);waiting='';state.pick=word;state.draft=null;resetGroup();draw();
 }
@@ -63,6 +69,7 @@ document.addEventListener('pointerdown',e=>{
  }
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='findWord'){renderChoices();return}
  if(e.target.id==='findTest'){live.find=e.target.value;$('#verifiedrows').innerHTML=checkedRows();return}
  if(e.target.id!=='typed')return;
  let w=e.target.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,10);
@@ -71,6 +78,7 @@ document.addEventListener('input',e=>{
  if(w)delay=setTimeout(predict,155);
 });
 document.addEventListener('keydown',e=>{
+ wordKeys(e);
  if(e.target.id==='typed'&&e.key==='Enter'){e.preventDefault();predict();return}
  if(['Enter',' '].includes(e.key)&&e.target.matches('svg [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
@@ -98,7 +106,7 @@ function receive(event,value){
    if(custom&&!d.words[custom])state.draft=custom;
    state.pick=custom&&d.words[custom]?custom:d.rank[0];state.day=0;state.index=0;state.filter='rank';state.more=false;resetGroup()
   }else if(!d.words[state.pick])d.words[state.pick]=state.d.words[state.pick];
-  state.d=d;state.m=m;draw();
+  state.d=d;state.m=m;if(!same)renderChoices(true);draw();
   if(state.draft)delay=setTimeout(predict,70);
  }else if(event==='error'){
   if(state.d||state.view==='rates'||state.view==='verified'){draw();notice(value)}
@@ -138,7 +146,22 @@ document.addEventListener('click',e=>{
   case 'tab':state.filter=v;state.more=false;return choose(state.d[v][0]||state.pick);
   case 'more':state.more=!state.more;break;
   case 'pick':return choose(word);
-  case 'use':state.view='tree';state.draft=word;draw();return predict();
+  case 'words':return showWords();
+  case 'destination':
+   picker.view=v;$('#pickerK').hidden=v!=='k';
+   for(const btn of document.querySelectorAll('[data-act=destination]'))btn.setAttribute('aria-pressed',btn===b);
+   return;
+  case 'openWord':
+   if(picker.view==='k')state.k=+$('[data-change=pickerCount]').value;
+   $('#popup').close();window.scrollTo(0,0);
+   openWord(word,picker.view);$('#typed').focus({preventScroll:true});$('#typed').select();return;
+  case 'quickWord':
+   openWord(v,state.view);$('[data-act=quickWord][data-v="'+v+'"]').focus({preventScroll:true});return;
+  case 'use':window.scrollTo(0,0);return openWord(word,v||'tree');
+  case 'clusterCount':
+   state.k=+v;state.view='k';resetGroup();
+   if(state.draft==='')state.draft=null;
+   draw();$('[data-act=clusterCount][data-v="'+v+'"]').focus({preventScroll:true});return;
   case 'older':state.day++;state.index=7*state.day;break;
   case 'newer':state.day--;state.index=7*state.day;break;
   case 'day':state.day=+i;state.index=7*state.day;state.view='tree';break;
@@ -164,10 +187,15 @@ document.addEventListener('change',e=>{
  case 'liveMode':live.mode=el.value;draw();return;
  case 'day':state.day=+el.value;state.index=7*state.day;break;
  case 'prompt':state.index=+el.value;state.day=Math.floor(state.index/7);break;
- case 'k':state.k=+el.value;resetGroup();break;
+ case 'pickerCount':return;
+ case 'wordFilter':picker.filter=el.value;renderChoices();return;
  default:return send('select',{limit:+$('[data-change=range]').value,strict:!!+$('[data-change=mode]').value});
  }
  draw()
 });
-$('#popup').addEventListener('close',()=>$('#popup').classList.remove('evidenceDialog'));
+$('#popup').addEventListener('close',()=>{
+ const dlg=$('#popup');
+ if(dlg.open)return;
+ dlg.classList.remove('evidenceDialog','wordDialog');dlg.removeAttribute('aria-labelledby');dlg.replaceChildren();
+});
 draw();send('start');

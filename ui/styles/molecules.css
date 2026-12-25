@@ -34,3 +34,20 @@
 .note,.verificationNote,.warn,.ratefoot,.question,.plotkey,.ledger .tally,.compareLine,.insufficient{padding:var(--s2) var(--s3)}
 .note,.ratefoot,.question,.plotkey{border-top:1px solid var(--line);background:var(--mist)}
 .warn{background:var(--cream);border:1px solid var(--amber);color:var(--careful);margin-bottom:var(--s2)}
+/* Word shortcuts and the K selector share the segmented control style. */
+.exploreBar,.finder,.destination,.wordStatus{display:flex;align-items:center;gap:var(--s2);font:var(--small)/1.4 var(--label);color:var(--navy)}
+.exploreBar{background:var(--band);border:1px solid var(--line);border-top:none;padding:6px var(--s3)}
+.exploreBar .tabs button{font-size:var(--small);min-height:26px;padding-inline:var(--s2)}
+.exploreBar .kPicks button{min-width:28px}
+.exploreBar .tabs button[aria-pressed=true],.destination .tabs button[aria-pressed=true]{background:var(--navy);color:white;--ring:white}
+.exploreBar .tabs button[aria-pressed=true]:hover,.destination .tabs button[aria-pressed=true]:hover{background:var(--blue)}
+.wordColumns,.wordRow{display:grid;width:100%;grid-template-columns:1fr 2fr 1fr;align-items:stretch;text-align:left;gap:0;font-family:var(--label)}
+.wordColumns{background:var(--band);color:var(--navy);border:1px solid var(--line);font-weight:bold;font-size:var(--small)}
+.wordRow{border-bottom:1px solid var(--line);min-height:33px}
+.wordRow:nth-child(even){background:var(--mist)}
+.wordColumns>*,.wordRow>*{display:flex;align-items:center;gap:var(--s2);padding:5px var(--s3);border-right:1px solid var(--line)}
+.wordColumns>:last-child,.wordRow>:last-child{border-right:none;justify-content:space-between}
+.wordRow strong{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+.wordRow .meter{flex:1}
+.wordRow .meter+span{min-width:62px;text-align:right}
+.wordRow:is(:hover,[tabindex="0"]){background:var(--cream);box-shadow:inset 4px 0 var(--orange)}

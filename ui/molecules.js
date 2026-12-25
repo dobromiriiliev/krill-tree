@@ -32,3 +32,14 @@ function segments(action,options,value,label,style='tabs'){
 function dimensionSwitch(action,dimension){
  return segments(action,[[2,'2D'],[3,'3D']],dimension,'Chart dimension','dimensions');
 }
+
+// Share the same word and K across the four archive views.
+function exploreBar(word,view){
+ const quick=segments('quickWord',Trials.words.map(w=>[w,w.toUpperCase()]),word,'Daily word shortcuts','tabs dailyPicks');
+ const actual=view==='k'?state.model?.groups.length:null;
+ const kButtons=[2,3,4,5,6].map(n=>'<button data-act="clusterCount" data-v="'+n+
+  '" aria-label="K-means with '+n+' groups" title="Open K-means with '+n+' groups" aria-pressed="'+
+  (n===actual)+'">'+n+'</button>').join('');
+ return '<div class="exploreBar"><b>Quick picks</b>'+quick+'<i></i>'+
+   '<b>K-means</b><div class="tabs kPicks" role="group" aria-label="Number of K-means groups">'+kButtons+'</div></div>';
+}
