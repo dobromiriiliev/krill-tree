@@ -1,12 +1,58 @@
-# Krill Tree
+# Krill Tree 5.0
 
-Krill Tree is a macOS companion for [Krillion](https://krillion.io/). Enter a word to see which answers it could reach, then compare those estimates with corrections actually scored in the game.
+**Which words does [Krillion](https://krillion.io/) autocorrect into Deep Cuts?** Krill Tree is a Mac app that lets you test one word across past dives and see how often it earned 85 points in real games.
 
-![The match tree connects one spelling to seven prompts. The map on the right shows results for nine dives.](docs/match-tree.png)
+**[Download Krill Tree 5.0 for Mac](https://github.com/dobromiriiliev/krill-tree/releases/download/v5.0/Krill-Tree-5.0-macOS.zip)** · [Get started](#get-started) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
 
-## Build and run
+**TONOS scored 3 Deep Cuts in 7 prompts (42.9%)** in the included Endless #1 sample. Krillion turned the same word into **Toro**, **Toho** and **Togo**, each worth 85 points. This rate covers one dive, including replays.
 
-Use a Mac running macOS 13 or later with Apple's Command Line Tools and a recent SDK. The app uses Cocoa, WebKit, Objective-C++ and local JavaScript. No API keys or package installation are needed to build it.
+[![Krill Tree 5.0 showing TONOS selected, three 85-point peaks and the seven individual game results.](docs/deep-cut-rates.png)](docs/deep-cut-rates.png)
+
+## Get started
+
+Download the ZIP, unzip it and open **Krill Tree** on macOS 13 or later. The ZIP includes a universal build for Apple silicon and Intel Macs. The download is ad hoc signed and has no Apple notarization. If macOS blocks it, [build it locally](#build-from-source).
+
+1. **Check a real result.** In **Deep Cut rates**, choose **Endless #1** and **All attempts**, then select **TONOS**. The rows below show all seven prompts, including the four misses.
+2. **Try your own word.** Open **Match tree** and type one word into **Test a word**. Each branch shows a possible answer for one prompt. Pick a branch to see the spelling changes.
+3. **Try it in Krillion.** Choose **Copy & open Krillion** and paste the word in the game. Krillion handles the actual correction and scoring.
+
+The sample results open immediately. The first archive analysis can take a little time. [Automatic guest testing](#optional-guest-testing) is off on a fresh install.
+
+## Screenshots
+
+Version 5.0 brings back the look of early desktop software with pixel icons, raised buttons and navy tabs. Select a screenshot to see it at full size.
+
+### Recorded game results
+
+Search for `tonos` under **Verified** with **Scored** selected. Choose a row to inspect the correction, prompt and points. Switch to **All** to include misses.
+
+[![Verified search results for TONOS showing Toro for wine varieties, Toho for interjections and Togo for coastal nations.](docs/verified.png)](docs/verified.png)
+
+### Local predictions
+
+These four views use the same spelling, **marandas**, across nine saved dives. The model estimates 32 hits in 63 prompts. The **Verified** tab shows what Krillion actually awarded.
+
+| Match tree | Rule tree |
+| --- | --- |
+| [![One parent spelling branches to seven possible answers for a dive.](docs/match-tree.png)](docs/match-tree.png) | [![The highlighted route follows the spelling and scoring rules for one prompt.](docs/rule-tree.png)](docs/rule-tree.png) |
+| Follow a branch from your word to a possible answer, or switch to the [3D view](docs/match-tree-3d.png). | See why a match counts, how many letters changed and what happened in the game. |
+| **K-means** | **Rankings** |
+| [![A 3D plot groups 28 predicted spellings into three clusters.](docs/k-means.png)](docs/k-means.png) | [![Rankings show the top spellings, hits per dive and additional prompts covered by backup words.](docs/rankings.png)](docs/rankings.png) |
+| Rotate the plot to explore groups of similar answers. | Compare coverage by word and see which backup adds the most prompts. |
+
+## How scoring works
+
+**Deep Cut rates** count a hit only when Krillion suggests a different spelling and awards exactly 85 points for that answer. Other scores, direct matches, spelling warnings and explicit misses count as trials. A 100-point answer has its own tier. Unknown responses are excluded. Replays count each word once per prompt. A dash means no conclusive trials.
+
+**Local predictions** include both the 85- and 100-point tiers. A spelling trie searches short candidates by edit distance. Longer candidates use a guided search that can miss a better spelling. Classic generally drops a final s and permits a second edit for words of eight to ten letters. Strict keeps the s and allows at most one edit. Neither model has access to Krillion’s private aliases.
+
+**K-means** groups answers by shared letter pairs or parent words by the prompts they cover. The app tries ten starting arrangements and keeps the one with the smallest sum of squared distances to the group centers. Principal component analysis projects the groups into two or three dimensions. The closest member to each center gives the group its label.
+
+The historical samples use short topic labels and dates rounded to the day. The repository excludes original game screenshots and the answer database. The app checks the public [answer archive](https://krillionanswers.top/krillion-answer-finder) on launch. Saved data is available offline.
+
+## Build from source
+
+Use macOS 13 or later with Apple’s Command Line Tools and a recent SDK. Krill Tree uses Cocoa, WebKit, Objective-C++ and local JavaScript. No API keys or additional packages are required.
 
 ```sh
 git clone https://github.com/dobromiriiliev/krill-tree.git
@@ -15,34 +61,13 @@ cd krill-tree
 open "build/Krill Tree.app"
 ```
 
-The build produces an ad hoc signed app for your Mac. On launch, Krill Tree opens the bundled results and checks the public [answer archive](https://krillionanswers.top/krillion-answer-finder) for recent dives. The first analysis can take a little time. Saved archive data is available offline.
-
-## Explore the data
-
-| View | What it shows |
-| --- | --- |
-| Deep Cut rates | Observed hits divided by conclusive trials for each word. Switch between Endless history and scheduled Daily results. |
-| Verified | The entered word, correction, game score and prompt. Search by word or topic. |
-| Match tree | One proposed parent spelling and the closest answers for seven prompts. Choose a branch to see its rules. |
-| K-means | Groups of related answers or words that cover similar prompts. Switch between 2D and 3D. |
-| Rule tree | The decisions behind an estimate, including ties, direct matches and the allowed number of edits. |
-| Rankings | Which candidate spellings cover the most archived prompts under the selected model. |
-
-### What counts as a hit?
-
-The **observed rate** counts a hit only when Krillion suggests a different spelling and awards exactly 85 points for that answer. Other scores, direct matches, spelling warnings and explicit misses count as trials. The 100-point tier is separate. Unknown responses are excluded. Replays count each word once per prompt. A dash means no conclusive trials.
-
-For example, TONOS corrected to Toro, Toho and Togo on three of seven prompts in Endless #1. That measures one set of prompts. The historical samples use shortened topic labels and report dates to the day. The repository contains neither the game screenshots nor the archive database.
-
-The **local model** estimates coverage of the 85- and 100-point tiers. A spelling trie searches short candidates by edit distance. Longer candidates use a guided search that can miss a better spelling. Classic generally drops a final s and permits a second edit for words of eight to ten letters. Strict keeps the s and allows at most one edit. Neither model has access to Krillion's private aliases.
-
-K-means groups normalized letter-pair counts or binary prompt coverage. Ten deterministic starts compete on squared distance. Principal component analysis projects the result into two or three dimensions for display. Drag the 3D view to rotate it. The nearest actual member labels each group.
+The default build targets your Mac. Use `KRILL_UNIVERSAL=1 ./build.sh` to build both the app and its Daily helper for Apple silicon and Intel.
 
 ## Optional guest testing
 
-**Building and opening the app leaves scheduling off on a fresh installation.** The archive model runs locally. Using **Record a test** opens a separate guest window for manual play. The manual recorder stores scored corrections only, so those records are excluded from the rate.
+Choose **Verified** → **Record a test** to open a separate guest window for manual play. The manual recorder stores scored corrections only, so those records are excluded from the rate.
 
-To enable automatic Daily testing, place a copy of the built app in your user Applications folder. For a first installation, run these commands from the repository.
+To enable automatic Daily testing, [build from source](#build-from-source) and run the following commands from the repository for a first installation.
 
 ```sh
 mkdir -p "$HOME/Applications"
@@ -62,9 +87,13 @@ Use **Pause** to stop testing. To remove the schedule and preserve local results
 
 Game sessions use the external site's rules and availability. Only enable automatic play where permitted. Local history and cached results live under `~/Library/Application Support/Krill Tree/`. The app does not upload that folder to GitHub.
 
-### Soundings visualizations
+## Soundings visualizations
 
 The four bundled 3D score surfaces play on demand. Each peak corresponds to a prompt and its height follows the points awarded. Exact values appear underneath. If a local Soundings Math CLI is available at `~/.local/bin/math3d`, the helper can also render four perspectives after a new scored dive. The external renderer is optional and is distributed separately.
+
+## Interface
+
+The classic desktop layout uses Trebuchet MS, Verdana and Tahoma, local pixel icons and keyboard-accessible controls. The five CSS layers under `ui/styles/` separate shared values, individual controls, combined controls, full panels and responsive layouts. Start with `tokens.css` for colors, fonts and spacing.
 
 ## Test and contribute
 

@@ -27,8 +27,8 @@ function choice(kind,ico,label,opts,current){
 }
 
 // One palette and one control vocabulary for all diagrams.
-const chartInk={ink:'#202b36',muted:'#60707d',grid:'#dde3e7',axis:'#a8b5bf',
- groups:['#08756d','#4665ab','#b45423','#884a98','#a43154','#916500'],miss:'#89939d'};
+const chartInk={ink:'#003366',muted:'#4e5a66',grid:'#b9c8d9',axis:'#7b8ea4',
+ groups:['#165ea8','#00804b','#b84a00','#663399','#a43154','#916500'],miss:'#7b8ea4'};
 function optionButton(act,value,label,current){
  return '<button data-act="'+act+'" data-v="'+safe(value)+'" aria-pressed="'+(value===current)+'">'+safe(label)+'</button>';
 }

@@ -110,7 +110,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,word,i,v}=b.dataset;
  switch(act){
-  case 'sample':board.filter=v;draw();return;
+  case 'sample':board.filter=v;if(word)board.word=word;draw();return;
   case 'trialWord':board.word=word;draw();return;
   case 'trialProof':return trialProof(+i);
   case 'scoreProof':return scoreProof(+v,+i);

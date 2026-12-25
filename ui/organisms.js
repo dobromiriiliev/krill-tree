@@ -1,7 +1,18 @@
-function header(){return '<header><div class="wrap"><img src="krill.svg" width="48" height="48" alt=""><h1>Krill Tree</h1><span class="subtitle">Krillion word explorer</span><i></i><button data-act="method" class="method">'+icon('info',17)+' How it works</button><button class="refresh" data-act="refresh">'+icon('sync',16)+' Refresh</button></div></header>'}
+const screens=[['rates','Deep Cut rates'],['verified','Verified'],['tree','Match tree'],
+ ['k','K-means'],['rules','Rule tree'],['rank','Rankings']];
+
+function header(view,description=''){
+ const current=screens.find(([id])=>id===view)?.[1]||'Loading';
+ const tabs=screens.map(([id,name])=>optionButton('view',id,name,view)).join('');
+ return '<header id="masthead"><div class="brand">'+pixel('krill',32)+'<h1>Krill Tree</h1></div>'+
+   '<nav class="views" aria-label="Views">'+tabs+'</nav>'+
+   '<div class="utility"><button data-act="refresh" title="Refresh the answer archive (⌘R)">Refresh</button>'+
+   '<button data-act="method" title="How Krill Tree works">Help</button></div></header>'+
+   '<div class="strip"><span>Krill Tree &nbsp; &gt; &nbsp; <b>'+current+'</b></span><i></i><span>'+safe(description)+'</span></div>';
+}
 function toolbar(d,m){
  let opts=[[0,'Latest '+m.available+' dives'],...[7,3,1].filter(n=>n<m.available).map(n=>[n,n===1?'Latest dive':'Last '+n+' dives'])];
- return '<div class="tools">'+choice('range','calendar','Dives to analyze',opts,m.limit)+choice('mode','tune','Typo model',[[0,'Classic'],[1,'Strict']],+d.strict)+'<i></i><span id="status" role="status"></span></div>'
+ return '<div class="tools"><b>Archive</b>'+choice('range','calendar','Dives to analyze',opts,m.limit)+'<b>Spelling model</b>'+choice('mode','tune','Typo model',[[0,'Classic'],[1,'Strict']],+d.strict)+'<i></i><span id="status" role="status"></span></div>'
 }
 function hero(d,r,day){
  let best=r.word===d.rank[0], n=d.q.length, hits=r.deep;
@@ -11,11 +22,11 @@ function hero(d,r,day){
 function graph(d,r,day){
  let first=d.q[day*7],matches=r.hits.slice(day*7,day*7+7).filter(deep).length, n=d.q.length/7;
  let opt=Array.from({length:n},(_,i)=>[i,'#'+d.q[i*7].day+' · '+date(d.q[i*7].date)]);
- return '<section class="graph"><div class="title">'+icon('tree',21)+'<h3>Match tree</h3><i></i><div class="nav">'+ib('left','older','Older dive',day===n-1)+choice('day','calendar','Browse a dive',opt,day)+ib('right','newer','Newer dive',!day)+'</div>'+dimensionSwitch('treeDim',state.tree3?3:2)+'</div>'+(state.tree3?orbitMarkup(0,true):'<div class="canvas"><div class="root"><div><strong>'+r.word+'</strong><span>'+matches+' of 7 hits</span></div></div>'+pathSet(r,day)+'<div class="leaves">'+Array.from({length:7},(_,j)=>branchRow(d,r,day*7+j)).join('')+'</div></div>')+'<div class="legend"><span>Deep Cut or better</span><span>Other tier or tie</span><span>Miss</span><i></i><em>Q1–Q7</em></div><div class="question"><b id="number">Q1</b><span id="prompt">'+safe(first.text)+'</span></div></section>'
+ return '<section class="graph"><div class="title">'+pixel('folder')+'<h3>Match tree</h3><i></i><div class="nav">'+ib('left','older','Older dive',day===n-1)+choice('day','calendar','Browse a dive',opt,day)+ib('right','newer','Newer dive',!day)+'</div>'+dimensionSwitch('treeDim',state.tree3?3:2)+'</div>'+(state.tree3?orbitMarkup(0,true):'<div class="canvas"><div class="root"><div><strong>'+r.word+'</strong><span>'+matches+' of 7 hits</span></div></div>'+pathSet(r,day)+'<div class="leaves">'+Array.from({length:7},(_,j)=>branchRow(d,r,day*7+j)).join('')+'</div></div>')+'<div class="legend"><span>Deep Cut or better</span><span>Other tier or tie</span><span>Miss</span><i></i><em>Q1–Q7</em></div><div class="question"><b id="number">Q1</b><span id="prompt">'+safe(first.text)+'</span></div></section>'
 }
 function ranking(d,pick,filter,more){
  let cand=d[filter],len=more?cand.length:6;
- return '<section class="card ranking"><div class="title">'+icon('bars',20)+'<h3>Top parents</h3><i></i><span class="unit">Deep Cuts</span></div><div class="tabs">'+[['rank','All'],['five','5 letters'],['longer','8–10 letters']].map(([k,v])=>'<button data-act="tab" data-v="'+k+'" aria-pressed="'+(filter===k)+'">'+v+'</button>').join('')+'</div>'+cand.slice(0,len).map((w,i)=>rankRow(d,w,i,pick)).join('')+(cand.length>6?'<button data-act="more" class="more">'+(more?'Show fewer':'Show all '+cand.length)+icon(more?'left':'down',14)+'</button>':'')+'<div class="classics"><div class="title"><h3>The classics</h3><i></i><span class="unit">Same '+d.q.length+' prompts</span></div>'+['bonos','ronos','sonos','james'].map((w,i)=>rankRow(d,w,i,pick,true)).join('')+'</div></section>'
+ return '<section class="card ranking"><div class="title">'+pixel('bars')+'<h3>Top parents</h3><i></i><span class="unit">Deep Cuts</span></div>'+segments('tab',[['rank','All'],['five','5 letters'],['longer','8–10 letters']],filter,'Candidate length')+cand.slice(0,len).map((w,i)=>rankRow(d,w,i,pick)).join('')+(cand.length>6?'<button data-act="more" class="more">'+(more?'Show fewer':'Show all '+cand.length)+icon(more?'left':'down',14)+'</button>':'')+'<div class="classics"><div class="title"><h3>The classics</h3><i></i><span class="unit">Same '+d.q.length+' prompts</span></div>'+['bonos','ronos','sonos','james'].map((w,i)=>rankRow(d,w,i,pick,true)).join('')+'</div></section>'
 }
 function backup(d){
  const gain=d.combo.reduce((acc,w)=>acc+w.gain,0);
@@ -32,7 +43,7 @@ function promptDetail(d,r,i){
  }else reason='<p>No published spelling fell within this word’s edit limit. A private alias could still produce a match in the game.</p>';
  return '<div class="eyebrow">Dive #'+q.day+' · Prompt '+q.slot+' · '+fmt(q.size)+' answers</div><h2>'+safe(q.text)+'</h2>'+reason;
 }
-function methodology(){return '<h2>How Krill Tree works</h2>'+dailyHelp+'<h4>Verified results</h4><p>These come from scored corrections in guest games at krillion.io. Select a row to see the response and score. The 85+ filter includes Deep Cuts and One in a Krillion. Repeated checks of the same outcome share a row. The Record a test window saves scored corrections only. The initial tests also include misses.</p><h4>Local estimates</h4><p>In Match tree, type one word to update the local estimate. Copy &amp; open Krillion opens the official website separately. Paste your word in its answer box and press Return. Only Krillion can decide what it autocorrects.</p><h4>Rule tree</h4><p>Each parent is one spelling you could type. In 3D, higher branches represent higher tiers. Drag to rotate and hover to see an answer. The branches show its nearest published answers for each prompt. Hover over a branch to read the question or select it to inspect the match. A teal branch means every closest answer scores at least 85 points. Ties with lower tiers are excluded.</p>'+
+function methodology(){return '<h2>How Krill Tree works</h2>'+dailyHelp+'<h4>Verified results</h4><p>These come from scored corrections in guest games at krillion.io. Select a row to see the response and score. The 85+ filter includes Deep Cuts and One in a Krillion. Repeated checks of the same outcome share a row. The Record a test window saves scored corrections only. The initial tests also include misses.</p><h4>Local estimates</h4><p>In Match tree, type one word to update the local estimate. Copy &amp; open Krillion opens the official website separately. Paste your word in its answer box and press Return. Only Krillion can decide what it autocorrects.</p><h4>Rule tree</h4><p>Each parent is one spelling you could type. In 3D, higher branches represent higher tiers. Drag to rotate and hover to see an answer. The branches show its nearest published answers for each prompt. Hover over a branch to read the question or select it to inspect the match. A blue marker means every closest answer scores at least 85 points. Ties with lower tiers are excluded.</p>'+
  '<h4>Two ways to estimate autocorrect</h4><p><b>Classic</b> ignores a final s on words of four or more letters, except ss. It allows one letter change for 5–7 typed letters and two for 8–10. <b>Strict</b> keeps the s and allows just one change for 5–10 letters. Shorter guesses require a normalized match.</p>'+
  '<p>One change inserts, deletes or replaces a letter. We fold accents, ignore punctuation, spaces and an initial “the”, and skip numeric or unsupported spellings. An exact spelling wins a normalized tie.</p>'+
  '<h4>Finding a parent</h4><p>A prefix tree searches short spellings, including invented ones. For longer words the app explores answer spellings, shared neighbors and edits of the leaders. It ranks by distinct Deep Cut prompts, then dives reached, then fewest total edits. Backup words add new prompts from the top 1,000 candidates.</p>'+

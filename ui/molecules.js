@@ -14,15 +14,18 @@ function branchRow(d,r,i){
  const h=r.hits[i], q=d.q[i], status=deep(h)?'win':h?'other':'miss';
  return '<button data-act="prompt" data-i="'+i+'" class="leaf '+status+'" title="'+safe(q.text)+'"><span class="node"></span><span class="slot">0'+q.slot+'</span><strong>'+safe(h?h.a:'No match')+'</strong><span class="dist">'+(h?editLabel(h):'—')+'</span>'+icon('right',15)+'</button>'
 }
-function pathSet(r,day){
- let svg='<svg class="paths" viewBox="0 0 100 280" preserveAspectRatio="none" aria-hidden="true">';
- for(let j=0;j<7;j++){
-  let h=r.hits[day*7+j];
-  svg+='<path class="'+(deep(h)?'win':h?'other':'miss')+'" d="M0 140 C50 140 42 '+(20+40*j)+' 100 '+(20+40*j)+'"/>';
- }
- return svg+'</svg>'
+// Match tree elbows follow the 40-pixel spacing of the seven leaves.
+function pathSet(){
+ const branches=Array.from({length:7},(_,i)=>'M32 '+(20+i*40)+'H100').join(' ');
+ return '<svg class="paths" viewBox="0 0 100 280" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140H32 M32 20V260 '+branches+'"/></svg>';
 }
 
+function panelBar(label,symbol,tools=''){
+ return '<div class="title">'+pixel(symbol)+'<h3>'+safe(label)+'</h3><i></i>'+tools+'</div>';
+}
+function quantity(n,noun){
+ return fmt(n)+' '+noun+(n===1?'':'s');
+}
 function segments(action,options,value,label,style='tabs'){
  return '<div class="'+style+'" role="group" aria-label="'+safe(label)+'">'+options.map(([v,t])=>optionButton(action,v,t,value)).join('')+'</div>';
 }

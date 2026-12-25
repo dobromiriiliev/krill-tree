@@ -1,0 +1,36 @@
+/* Raised controls, selector groups, panel headings and compact table rows. */
+.title,.nav,.tools,.tabs,.dimensions,.switcher,.spacebar,.filters,.tally,.proofcontrols,.actual,.question,.plotkey,.legend,.key,.focusline,.pair,.memberlinks,.chain,.backup,.movetools,.rateheading,.verifiedhead,.schedule,.wordbox,.metrics,.bigword,.entry>div:first-of-type,footer{display:flex;align-items:center;gap:var(--s2)}
+.tabs,.dimensions,.switcher,.nav{gap:var(--s0)}
+.dimensions button{padding-inline:var(--s2)}
+.choice{display:inline-flex;align-items:center;position:relative;min-width:0;--ring:var(--navy)}
+.choice>svg:first-child{display:none}
+.choice>svg:last-child{position:absolute;right:2px;background:var(--face);height:calc(100% - 4px);width:19px;border:2px outset var(--raise);padding:1px;color:var(--ink);pointer-events:none}
+.choice select{font-family:var(--label);width:100%}
+.card,.soundcard{min-width:0;border:1px solid var(--blue);background:var(--paper)}
+.title{min-height:31px;color:var(--paper);background:var(--blue);padding:var(--s1) var(--s3);--ring:var(--paper)}
+.title h3,.title .unit{color:inherit}
+.title h3{font-size:var(--lead);display:inline-flex;align-items:center;gap:var(--s2)}
+.title .unit{font:var(--small)/1.4 var(--label)}
+.title>svg{width:16px;height:16px}
+.title :is(.choice select,.ib,.dimensions button){min-height:25px;font-size:var(--small)}
+.title .nav .ib{min-width:24px}
+.tabs button{padding-inline:var(--s3)}
+.toolbar,.spacebar,.filters{background:var(--mist);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}
+.meter,.track{display:block;height:13px;background:var(--paper);border:1px inset var(--line);padding:1px;overflow:hidden}
+.meter>span,.track>span{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--mastered) 0 7px,transparent 7px 9px)}
+.ratecols,.attempts>button,.attemptlabels,.row,.proofrow>button:first-child,.columnLabels{font-family:var(--label);display:grid;align-items:stretch;text-align:left;min-width:0;width:100%;font-size:var(--text)}
+.ratecols>*,.attempts>button>*,.attemptlabels>*,.proofrow>button:first-child>*,.columnLabels>*{align-content:center;padding:var(--s1) var(--s2);border-right:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.colhead,.columnLabels,.attemptlabels,.heatrow.label{background:var(--band);color:var(--navy);font-weight:bold;font-size:var(--small)}
+.rateitem,.proofrow,.attempts>button,.row,.centers button{border-top:1px solid var(--line);background:var(--paper)}
+.rateitem:nth-child(even),.proofrow:nth-child(odd),.attempts>button:nth-child(even),.row:nth-child(odd),.centers button:nth-child(odd){background:var(--mist)}
+:is(.proofrow,.rateitem,.row,.attempts>button,.centers button,.leaf):hover{background:var(--cream)}
+.rateitem:has([aria-pressed=true]),.row.active,.centers button[aria-pressed=true]{background:var(--cream);box-shadow:inset 4px 0 var(--orange)}
+.ratecols strong,.row strong,.proofrow .original,.attempts button>span:first-child,.leaf strong{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+:where(.ratecols,.row,.leaf):hover strong,.proofrow:hover .original,.attempts button:hover>span:first-child{color:var(--hover)}
+.rateitem,.proofrow{display:flex;align-items:stretch}
+.rateitem>.ib,.proofrow>.ib{min-height:22px;width:25px;min-width:25px;margin:auto 5px}
+.proofrow>button:first-child,.rateitem .ratecols{flex:1}
+.note,.verificationNote,.warn,.ratefoot,.question,.plotkey,.ledger .tally,.compareLine,.insufficient,.realCompare,.runfoot,footer{font-size:var(--small);color:var(--quiet);line-height:1.5}
+.note,.verificationNote,.warn,.ratefoot,.question,.plotkey,.ledger .tally,.compareLine,.insufficient{padding:var(--s2) var(--s3)}
+.note,.ratefoot,.question,.plotkey{border-top:1px solid var(--line);background:var(--mist)}
+.warn{background:var(--cream);border:1px solid var(--amber);color:var(--careful);margin-bottom:var(--s2)}

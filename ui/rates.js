@@ -23,13 +23,20 @@ function dataForBoard(){
 function rateTable({ranks,source,first,rows}){
  const history=source==='history',count=ranks.reduce((n,r)=>n+r.n,0);
  const dives=daily.days.filter(d=>d.events.some(Trials.explicit)).length;
- const summary=history?'7 prompts · Replays counted once':count?dives+(dives===1?' dive':' dives')+' · '+count+' trials':'Waiting for the first scheduled results';
+ const summary=history?'7 prompts · Unique trials':count?quantity(dives,'dive')+' · '+quantity(count,'trial'):'Waiting for results';
  const lead=ranks[0];
  const selected=ranks.find(x=>x.word===board.word)??lead;
- const top=lead.n&&lead.hits?(lead.n<7?'Small sample. Compare the trial counts.':'Only confirmed 85-point corrections count.'):count?'No confirmed Deep Cuts in this sample.':'Each word gets a different first prompt every day.';
- return '<section class="card rates"><div class="title"><h3>Word rankings</h3><i></i>'+choice('source','calendar','Ranking sample',[['daily','Daily Dives'],['history','Endless #1']],source)+'</div><p class="muted">'+summary+'</p>'+segments('sample',[['first','First tries'],['all','All attempts']],first?'first':'all','Trial order')+'<div class="ratecols colhead"><span>#</span><span>Word</span><span></span><span>Hits / trials</span><span>Rate</span></div>'+
- ranks.map((r,i)=>'<div class="rateitem"><button data-act="trialWord" data-word="'+r.word+'" aria-pressed="'+(selected===r)+'" class="ratecols"><span>'+(r.n?1+ranks.findIndex(a=>a.rate===r.rate&&a.n===r.n):'·')+'</span><strong>'+r.word.toUpperCase()+'</strong><span class="meter"><span style="width:'+100*(r.rate||0)+'%"></span></span><span>'+r.hits+' / '+r.n+'</span><b>'+(r.n?Number((100*r.rate).toFixed(1))+'%':'—')+'</b></button><button data-act="copyChecked" data-word="'+r.word+'" class="ib" title="Copy '+r.word+'" aria-label="Copy '+r.word+'">'+icon('copy',15)+'</button></div>').join('')+
- '<div class="ratefoot">'+top+' <button data-act="dailyHelp">Scoring rules '+icon('info',13)+'</button></div></section>';
+ const extra=first?Trials.rank(rows,false).flatMap(r=>r.tests.filter(x=>x.attempt>1&&Trials.hit(x)&&
+    !ranks.find(t=>t.word===r.word).tests.some(t=>t.slot===x.slot&&t.mode===x.mode&&Trials.hit(t)))):[];
+ const extraHits=extra.length;
+ const top=extraHits>0?'<button data-act="sample" data-v="all" data-word="'+safe(extra[0].word)+'">See '+quantity(extraHits,'Deep Cut')+' on follow-ups</button>':lead.n&&lead.hits?(lead.n<7?'Small sample. Compare the trial counts.':'Only confirmed 85-point corrections count.'):count?'No confirmed Deep Cuts in this sample.':'Each word gets a different first prompt every day.';
+ const sourceMenu=choice('source','calendar','Ranking sample',[['daily','Daily Dives'],['history','Endless #1']],source);
+ const attempts=segments('sample',[['first','First tries'],['all','All attempts']],first?'first':'all','Trial order');
+ return '<section class="card rates">'+panelBar('Word rankings','bars',sourceMenu)+
+ '<div class="toolbar">'+attempts+'<i></i><span class="muted">'+summary+'</span></div>'+
+ '<div class="ratecols colhead"><span>#</span><span>Word</span><span>Deep Cuts</span><span>Hits/trials</span><span>Rate</span></div>'+
+ ranks.map((r,i)=>'<div class="rateitem"><button data-act="trialWord" data-word="'+r.word+'" aria-pressed="'+(selected===r)+'" class="ratecols"><span>'+(r.n?1+ranks.findIndex(a=>a.rate===r.rate&&a.n===r.n):'·')+'</span><strong>'+r.word.toUpperCase()+'</strong><span class="metercell"><span class="meter"><span style="width:'+100*(r.rate||0)+'%"></span></span></span><span>'+r.hits+' / '+r.n+'</span><b>'+(r.n?Number((100*r.rate).toFixed(1))+'%':'—')+'</b></button><button data-act="copyChecked" data-word="'+r.word+'" class="ib" title="Copy '+r.word+'" aria-label="Copy '+r.word+'">'+icon('copy',15)+'</button></div>').join('')+
+ '<div class="ratefoot">'+top+' <button data-act="dailyHelp">Scoring rules</button></div></section>';
 }
 function landscape(){
  const current=daily.days.filter(d=>d.surface||d.events.length);
@@ -42,25 +49,30 @@ function landscape(){
  const frames=run?.surface?'<img class="dailyframe" data-n="'+n+'" alt="Soundings 3D score surface">':run?'<div class="noscene">'+(run.running?'Recording scores…':scored.length?'3D render unavailable':'No awarded scores to plot')+'</div>':
  '<video playsinline muted loop preload="auto" poster="'+clip+'.png" src="'+clip+'.mp4" aria-label="Seven scores rendered as a rotating 3D surface"></video>';
  const control=run?run.surface?'<button data-act="angle" aria-label="Rotate the daily surface">'+icon('sync',15)+' Angle '+board.angle+' / 4</button>':'':'<button data-act="orbit">'+(board.paused?'Play':'Pause')+'</button>';
- return '<section class="soundcard"><div class="scenetitle"><div><h3>Prompt scores</h3></div><i></i>'+choice('scene','calendar','View a recorded run',runs,n)+'</div>'+
- '<div class="movie">'+frames+'<div class="movetools"><span>'+scored.reduce((n,r)=>n+r.points,0)+' pts · '+scored.filter(Trials.hit).length+' Deep Cuts</span><i></i>'+control+'</div></div>'+
+ const points=scored.reduce((sum,r)=>sum+r.points,0);
+ const sceneMenu=choice('scene','calendar','View a recorded run',runs,n);
+ return '<section class="soundcard">'+panelBar('Prompt scores','chart',sceneMenu)+
+ '<div class="movie">'+frames+'</div><div class="movetools"><span>Soundings 3D <span class="scoreScope">· All attempts</span></span><i></i><strong>'+points+' pts · '+quantity(scored.filter(Trials.hit).length,'Deep Cut')+'</strong>'+control+'</div>'+
  '<div class="scores">'+Array.from({length:7},(_,i)=>{
    const x=scored.find(r=>r.slot===i+1);
    return '<button data-act="scoreProof" '+(x?'data-i="'+i+'" data-v="'+n+'" title="'+safe(x.word+' → '+x.answer)+'"':'disabled')+' class="'+(x&&Trials.hit(x)?'crest':'')+'"><small>Q'+(i+1)+'</small><strong>'+(x?.points??'—')+'</strong><span>'+safe(x?.answer??'')+'</span></button>';
- }).join('')+'</div><p>Soundings 3D · Each peak follows one prompt’s score.</p></section>';
+ }).join('')+'</div></section>';
 }
 function historyPanel({ranks,source,rows,first}){
  const sel=ranks.find(x=>x.word===board.word),items=sel.tests.slice().sort((a,b)=>(b.day||'').localeCompare(a.day||'')||a.slot-b.slot);
  const unknown=rows.filter(r=>r.word===sel.word&&r.status==='unknown'&&(!first||r.attempt===1)).length;
- return '<section class="card triallog"><div class="title"><h3>'+sel.word.toUpperCase()+' · '+(source==='daily'?'Daily trials':'Endless #1')+'</h3><i></i><span class="unit">'+sel.n+' trials'+(unknown?' · '+unknown+' unconfirmed, excluded':'')+'</span></div><div class="attempts">'+(items.length?items.map(x=>'<button data-act="trialProof" data-i="'+sel.tests.indexOf(x)+'"><span>'+safe(x.mode)+' · Q'+x.slot+'</span><span>'+safe(x.question)+'</span><b>'+safe(x.answer||(x.status==='no echo'?'No echo':'Spelling warning'))+'</b><strong class="'+(Trials.hit(x)?'hit':'')+'">'+(x.points?tier(x.points)+' · '+x.points:'Miss')+'</strong>'+icon('right',14)+'</button>').join(''):'<p class="muted">No measured attempts for this word and filter yet. An untested word has no rate.</p>')+'</div></section>';
+ const title=sel.word.toUpperCase()+' · '+(source==='daily'?'Daily trials':'Endless #1');
+ const info='<span class="unit">'+quantity(sel.n,'trial')+(unknown?' · '+unknown+' excluded':'')+'</span>';
+ const labels='<div class="attemptlabels"><span>Dive / try</span><span>Prompt</span><span>Game response</span><span>Result</span><span></span></div>';
+ return '<section class="card triallog">'+panelBar(title,'book',info)+'<div class="attempts">'+(items.length?labels+items.map(x=>'<button data-act="trialProof" data-i="'+sel.tests.indexOf(x)+'"><span>'+safe(x.mode)+' · Q'+x.slot+' · '+(x.attempt+([,'st','nd','rd'][x.attempt]||'th'))+'</span><span>'+safe(x.question)+'</span><b>'+safe(x.answer||(x.status==='no echo'?'No echo':'Spelling warning'))+'</b><strong class="'+(Trials.hit(x)?'hit':'')+'">'+(x.points?tier(x.points)+' · '+x.points:'Miss')+'</strong>'+icon('right',14)+'</button>').join(''):'<p class="muted">No measured attempts for this word and filter yet. An untested word has no rate.</p>')+'</div></section>';
 }
 function ratesPage(){
  const data=dataForBoard(),latest=daily.days[0];
  const running=latest?.running;
  const stateLabel=!daily.installed?'Daily tests off':daily.paused?'Tests paused':running?'Testing #'+latest.number:'Daily tests on';
  const statusLine=latest?(latest.done&&!latest.problem?'Daily #'+latest.number+' complete · '+latest.events.filter(Trials.explicit).length+' measured attempts':latest.problem||'Daily #'+latest.number+(latest.slot?' · prompt '+latest.slot+' of 7':' · opening…')):daily.installed?'Waiting for the next Daily Dive':'Optional · see setup in README';
- const help=data.source==='history'?'Endless #1 history. Daily results are separate.':'Each word gets one first try per dive. Prompt positions rotate daily.';
- return '<div class="rateheading"><div><h2>Deep Cut rates</h2><p>'+help+'</p></div><i></i><div class="schedule"><div><b class="'+(daily.paused||!daily.installed?'off':'')+'">'+stateLabel+'</b><small>'+safe(statusLine)+'</small></div><button data-act="pause" '+(!daily.installed?'disabled':'')+'>'+(daily.paused?'Resume':'Pause')+'</button></div></div><div class="rategrid">'+rateTable(data)+landscape()+'</div>'+historyPanel(data)+'<div class="runfoot">Daily guest · 12:07 am ET or the next available check on this Mac. Only confirmed 85-point corrections count as hits. <button data-act="dailyHelp">How tests work</button></div>';
+ const help=data.source==='history'?'Endless #1 history. Daily results are separate.':'Only autocorrections worth 85 points count as hits.';
+ return '<div class="rateheading"><div><h2>Deep Cut rates</h2><p>'+help+'</p></div><i></i><div class="schedule">'+(daily.installed&&!daily.paused?pixel('point'):'')+'<div><b class="'+(daily.paused||!daily.installed?'off':'')+'">'+stateLabel+'</b><small>'+safe(statusLine)+'</small></div><button data-act="pause" '+(!daily.installed?'disabled':'')+'>'+(daily.paused?'Resume':'Pause')+'</button></div></div><div class="rategrid">'+rateTable(data)+landscape()+'</div>'+historyPanel(data)+'<div class="runfoot">Scheduled guest test · 12:07 am ET or the next available check. <button data-act="dailyHelp">How tests work</button></div>';
 }
 function startScene(){
  const video=$('.movie video'),image=$('.dailyframe');

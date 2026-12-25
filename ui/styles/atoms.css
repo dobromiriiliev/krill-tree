@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:var(--text)/1.5 var(--reading);font-variant-numeric:tabular-nums}
+body,h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;color:var(--navy)}
+h1,h2{font-size:var(--headline)}
+h3{font-size:var(--title)}
+h4{font-size:var(--lead)}
+i{flex:1}
+svg,img{flex-shrink:0}
+small,.muted,.unit,.eyebrow{font-size:var(--small);color:var(--quiet)}
+.pixels{display:block;image-rendering:pixelated;shape-rendering:crispEdges;flex:none}
+a,.link{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+a:hover,.link:hover{color:var(--hover)}
+:where(button,input,select){font:var(--text)/1.3 var(--label);color:inherit;max-width:100%;border-radius:0}
+button,select{cursor:pointer}
+:where(button){display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);padding:0;background:none;border:0}
+button:disabled{cursor:default;color:var(--off)}
+:focus-visible{outline:2px dotted var(--ring);outline-offset:1px}
+button:focus-visible{outline-offset:-3px}
+::selection{background:var(--navy);color:var(--paper)}
+input,select{background:var(--paper);color:var(--ink);border:2px inset var(--sunk);min-height:var(--control);padding:var(--s0) var(--s2)}
+input:focus{background:var(--cream)}
+select{appearance:none;padding-right:25px}
+:where(.raised,.ib,.go,.livecheck,.schedule button,.handoff button,.orbittools button,.movetools button,.tabs button,.dimensions button,.switcher button,.members button,.chain button,.wait button){
+  min-height:var(--control);padding:var(--s0) var(--s3);color:var(--ink);white-space:nowrap;
+  border:2px outset var(--raise);background:var(--face);--ring:var(--navy)
+}
+:where(.raised,.ib,.go,.livecheck,.schedule button,.handoff button,.orbittools button,.movetools button,.tabs button,.dimensions button,.switcher button,.members button,.chain button,.wait button):hover:not(:disabled){background:var(--lit)}
+:where(.raised,.ib,.go,.livecheck,.schedule button,.handoff button,.orbittools button,.movetools button,.tabs button,.dimensions button,.switcher button,.members button,.chain button,.wait button):active:not(:disabled),
+:is(.tabs,.dimensions,.switcher) [aria-pressed=true]{background:var(--mist);border-style:inset;color:var(--navy);font-weight:bold}
+.handoff button,.go,.livecheck{background:var(--orange);border-color:var(--amber);font-weight:bold;color:var(--navy);min-height:32px}
+.handoff button:hover:not(:disabled),.go:hover,.livecheck:hover{background:var(--amber)}
+button:disabled svg{opacity:.45}
+.ib{min-width:var(--control);padding:var(--s0)}
+.ib svg{width:15px;height:15px}
+:is(.link,footer button,.runfoot button,.ratefoot button,#hint button,.leader,.realCompare,.more,.memberlinks button,.pickday,.emptyhelp button){
+  text-decoration:underline;text-underline-offset:2px;color:var(--link);font:inherit
+}
+:is(footer button,.runfoot button,.ratefoot button,#hint button,.leader,.realCompare,.more,.memberlinks button,.pickday,.emptyhelp button):hover{color:var(--hover)}
+progress{accent-color:var(--blue)}

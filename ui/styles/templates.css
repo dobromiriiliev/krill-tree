@@ -1,0 +1,73 @@
+.wrap{padding:var(--s4) var(--edge-space)}
+.grid,.rategrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(315px,1fr);gap:var(--s4);align-items:start}
+.rategrid{grid-template-columns:minmax(0,1fr) minmax(0,1.17fr);align-items:stretch}
+.grid>*{min-width:0}
+.runfoot,footer{padding:var(--s3) 0;margin-top:var(--s4);border-top:1px solid var(--line);justify-content:center;text-align:center}
+.runfoot button{margin-left:var(--s1)}
+@media(max-width:1120px){
+ .views button{padding-inline:11px}#masthead{gap:var(--s4)}
+ .metrics>div{padding-inline:var(--s3)}
+}
+@media(max-width:980px){
+ .views button{font-size:13px;padding-inline:8px}#masthead,.utility{gap:var(--s2)}.views{gap:var(--s0)}
+ .brand h1{font-size:22px}.brand{gap:var(--s1)}
+ .grid,.rategrid{gap:var(--s3)}
+ .rategrid{grid-template-columns:1fr 1.08fr}
+ .wordbox{gap:var(--s2)}.metrics span{font-size:12px}.metrics b{font-size:20px}
+ .filters{gap:var(--s2)}.livefind input{width:165px}
+ .rateheading p,.verifiedhead p{font-size:12px}
+ .tabs button{padding-inline:8px}
+ .toolbar{padding:var(--s2)}
+}
+@media(max-width:1010px){
+ .ratecols{grid-template-columns:25px 65px minmax(40px,1fr) 72px 51px}
+ .ratecols>*{padding-inline:var(--s1)}
+ .ratecols b{font-size:var(--text)}
+ .ratefoot{font-family:var(--label)}
+ .toolbar .muted{font-size:var(--tiny)}
+ .schedule small{max-width:210px}
+ .schedule{gap:var(--s1)}
+ .attemptlabels,.attempts>button{grid-template-columns:120px 1fr 21% 19% 22px}
+ .columnLabels,.proofrow>button:first-child{grid-template-columns:1.05fr 16px 1.35fr 2.25fr 1.15fr 36px 42px 18px}
+ .columnLabels>*,.proofrow>button:first-child>*{padding-inline:4px}
+ .proofrow .original,.proofrow>button:first-child{font-size:12px}
+ .grid{grid-template-columns:minmax(0,1.48fr) minmax(298px,1fr)}
+ .dimensions button,.tabs button,.chain button{padding-inline:var(--s1)}
+ .title,.spacebar{padding-inline:var(--s2);gap:var(--s1)}
+ .graph .title>svg{display:none}
+ .graph .title h3{font-size:14px}
+ .members button{padding-inline:6px}
+ .legend em,.spark{display:none}
+ .backup,.chain,.legend,.key{gap:6px}
+ .key{padding-inline:6px;font-size:11px}
+ .leaf{gap:5px}
+ .leaf strong{font-size:var(--text)}
+ .chain button,.entry label,.metrics span,.schedule{font-size:12px}
+ .metrics>div{padding-inline:var(--s2)}
+ .entry{width:24%}
+ .handoff button{padding-inline:var(--s2)}
+ .flowbody{padding-inline:var(--s2)}
+ .rulebox,.exit,.last{font-size:13px}
+ .spacebar .tabs button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:860px){
+ .ratecols{grid-template-columns:23px 62px minmax(34px,1fr) 64px 48px}
+ .colhead{font-size:11px}
+ .toolbar .tabs button{font-size:12px}
+ .title .choice select{padding-left:5px}
+ .grid{grid-template-columns:minmax(0,1fr) 302px}
+ .views button{padding-inline:7px}
+ .spacebar{gap:3px}
+ .handoff button svg:last-child,.leaf .slot{display:none}
+ .filters .tabs button{padding-inline:6px}
+ .hero{padding:var(--s3)}
+ .schedule small{max-width:188px}
+}
+
+@media(max-width:980px){
+ .movetools .scoreScope{display:none}
+ .attemptlabels,.attempts>button{grid-template-columns:146px 1fr 20% 18% 22px}
+ .colhead span{white-space:nowrap}
+ .ratecols{grid-template-columns:23px 66px minmax(34px,1fr) 67px 50px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

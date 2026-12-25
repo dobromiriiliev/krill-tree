@@ -45,7 +45,7 @@ function startOrbit(){
    ctx.beginPath();ctx.arc(t.x,t.y,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()
   }
   function text(label,x,y,color,size=12){
-   ctx.font='600 '+size+'px -apple-system, sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y)
+   ctx.font='bold '+size+'px Tahoma, Arial';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y)
   }
   if(!tree){
    const origins=[[1,0,0],[0,1,0],[0,0,1]];
@@ -78,14 +78,14 @@ function startOrbit(){
   const picked=projected.filter(t=>tree?t.a.root:t.a===nearest&&!t.a.major).sort((x,z)=>Number(z.a===nearest)-Number(x.a===nearest));
   for(const t of picked){
    const a=t.a,raw=a.label,label=raw.length>20?raw.slice(0,19)+'…':raw;
-   ctx.font='600 12px -apple-system,sans-serif';
+   ctx.font='bold 12px Tahoma, Arial';
    const width=ctx.measureText(label).width+18;
    const x=Math.max(6+width/2,Math.min(W-6-width/2,t.x));
    let y=t.y-t.r-18;
    const ys=[y,t.y+t.r+18,y-25,t.y+t.r+44,y-51];
    y=ys.find(v=>v>12&&v<H-12&&!taken.some(z=>Math.abs(x-z.x)<(width+z.width)/2+4&&Math.abs(v-z.y)<26))??Math.max(14,Math.min(H-14,y));
    taken.push({x,y,width});t.tag={x,y,width};
-   ctx.fillStyle='#fffffff5';ctx.beginPath();ctx.roundRect(x-width/2,y-12,width,24,7);ctx.fill();
+   ctx.fillStyle='#fffffff5';ctx.beginPath();ctx.rect(x-width/2,y-12,width,24);ctx.fill();
    ctx.strokeStyle=chartInk.grid;ctx.lineWidth=1;ctx.stroke();text(label,x,y+.5,a.color,12)
   }
  }
