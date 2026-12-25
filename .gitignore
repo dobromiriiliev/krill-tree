@@ -1,0 +1,33 @@
+# Build and test output
+/build/
+*.app/
+*.dSYM/
+*.o
+.DS_Store
+.DS_Store?
+._*
+/Tests
+/DerivedData/
+*.xcuserstate
+xcuserdata/
+.vscode/
+.idea/
+
+# Machine-specific configuration and play history
+.env
+.env.*
+*.log
+*.key
+*.p12
+*.mobileprovision
+**/Library/
+**/Krill Tree/
+**/ui/proof/
+**/daily-*.json
+**/scored-corrections.json
+**/surface-*/
+**/finder-*.json
+**/report-*.json
+**/cookies.*
+**/downloads/
+**/live/

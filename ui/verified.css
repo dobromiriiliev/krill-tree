@@ -1,0 +1,60 @@
+.verifiedhead,.livecheck,.filters,.livefind,.proofrow,.proofrow button,.actual,.proofcontrols,.switcher,.tally,.eye,.realCompare{display:flex;align-items:center}
+.verifiedhead{gap:20px;justify-content:space-between;padding:10px 2px 22px}
+.verifiedhead h2{font-size:32px;font-weight:790;letter-spacing:-1px;margin-top:4px}
+.verifiedhead p,.verificationNote{font-size:13px;color:#6a667c;line-height:1.52}
+.eye{font-size:11px;font-weight:740;letter-spacing:1.5px;gap:6px;color:#147064}
+.eye svg{background:#d6f5eb;border-radius:50%;padding:1px;stroke-width:3}
+.livecheck{background:var(--purple);color:white;padding:11px 17px;white-space:nowrap}
+.livecheck:hover{background:var(--violet)}
+.ledger{padding:0 22px 12px}
+.filters{gap:11px;padding:15px 0}
+.filters .tabs{margin:0;width:332px}
+.filters .choice,.livefind{border:1px solid var(--stroke);border-radius:9px;height:35px}
+.livefind{padding:0 10px;gap:6px;color:#777386}
+.livefind input{width:163px}
+.livefind:focus-within{outline:2px solid #b9aaea}
+.tally{font-size:12px;color:#6e697e;margin:0 3px 14px;font-weight:520}
+.columnLabels,.proofrow>button:first-child{display:grid;grid-template-columns:1.4fr 25px 1.65fr 2.55fr 1.6fr .46fr .52fr 20px;gap:6px;text-align:left;align-items:center;font-size:13px;min-width:0}
+.columnLabels{margin-right:32px;color:#787285;font-size:11px;font-weight:650;background:#f7f6fa;letter-spacing:.45px;text-transform:uppercase;padding:10px 9px;border-radius:8px}
+.proofrow{border-bottom:1px solid #eeedf2;gap:3px}
+.proofrow:last-child{border-bottom:0}
+.proofrow>button:first-child{flex:1;padding:11px 9px;font-weight:500}
+.proofrow>button:first-child:hover{background:#f8f6ff}
+.proofrow .original{font:700 15px ui-rounded,-apple-system,sans-serif;color:#5331b9;overflow-wrap:anywhere}
+.proofrow strong{font-weight:620;overflow-wrap:anywhere}
+.proofrow svg{color:#90899e}
+.proofrow .promptLabel{display:grid;gap:3px;padding-right:8px;min-width:0}
+.promptLabel strong{font-weight:520;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.promptLabel small,.proofrow .seen{color:#756f85;font-size:11px}
+.award,.warntext{justify-self:start;font-size:11px;border-radius:6px;padding:4px 8px;background:#eff2f6;color:#565e76;font-weight:650;line-height:1.35}
+.t100{background:#ffedc8;color:#89510e}.t85{background:#ede5ff;color:#6334c5}.t60{background:#dcf6ed;color:#146858}.t30{background:#e2effc;color:#2a639d}
+.warntext{background:#ffeddf;color:#994509}
+.verificationNote{margin:15px 3px 0;font-size:12px}.verificationNote b{color:#4d455c}
+.realCompare{padding:5px 6px;color:#137267;margin:9px 0 -4px;font-size:13px;gap:7px}
+.realCompare:hover{background:#e9f6f2}
+.evidenceDialog{width:min(780px,94%);padding:23px;max-height:94vh}
+.evidenceDialog h2{font-size:19px}
+.proofcontrols,.actual{gap:10px;margin:7px 0}
+.actual{background:var(--soft);color:var(--violet);border-radius:9px;padding:10px 14px}
+.switcher{gap:5px}.switcher button{padding:6px 11px;font-size:12px;color:#625978}
+.switcher [aria-pressed=true]{background:#282039;color:white}
+.gameproof{width:100%;display:block;border-radius:10px;max-height:60vh;object-fit:contain;background:#151733}
+.views [data-v=verified]{display:flex;gap:6px}
+.views [data-v=verified] svg{background:#128975;stroke:white;border-radius:50%;padding:1px}
+.recordtop{display:flex;align-items:center;gap:12px;min-height:39px}
+@media(max-width:1050px){
+ .ledger{padding:0 11px 12px}.columnLabels,.proofrow>button:first-child{grid-template-columns:1.4fr 15px 1.45fr 2.6fr 1.45fr .52fr .5fr 15px;font-size:12px;gap:5px}
+ .award,.warntext{font-size:10px;padding:4px 5px}.columnLabels{font-size:10px}
+ .filters .tabs{width:275px}.livefind input{width:146px}.verifiedhead h2{font-size:28px}
+ .views{gap:13px}.views .unit{font-size:11px}.proofrow .original{font-size:13px}
+}
+@media(max-width:900px){.views .unit{display:none}.filters .tabs{width:260px}.views{gap:20px}.promptLabel small{font-size:10px}.ledger{padding-inline:9px}}
+.realCompare{margin:7px 0 12px}
+.empty~.realCompare{display:none}
+.views{margin-top:12px;margin-bottom:10px}
+.views+.tools{height:50px;margin-bottom:8px}
+.filters .choice>select{max-width:210px}
+.leader{color:var(--violet);font-weight:640;padding:1px 5px;font-size:13px}
+.compareLine{color:#665c75;font-size:13px}
+.evidence .realCompare{padding-left:0}
+.evidence .unit+.pair{margin-top:6px}
