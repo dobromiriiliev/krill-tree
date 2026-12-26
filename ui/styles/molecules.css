@@ -51,3 +51,28 @@
 .wordRow .meter{flex:1}
 .wordRow .meter+span{min-width:62px;text-align:right}
 .wordRow:is(:hover,[tabindex="0"]){background:var(--cream);box-shadow:inset 4px 0 var(--orange)}
+/* Shared controls for selecting and inspecting target words. */
+.wordTools,.pickHelp,.pickActions,.proven,.picksTray,.cutLink{display:flex;align-items:center;gap:var(--s2)}
+.wordTools{flex:none;gap:var(--s1)}
+.wordTools button,.family .title button,.cutPanel .title button{font:bold var(--small) var(--label);color:var(--navy);padding:var(--s1) var(--s2);min-height:25px}
+.wordTools button:first-child{border-color:var(--amber);background:var(--cream)}
+.wordTools button:first-child:hover{background:var(--amber)}
+.pickerModes{margin-bottom:var(--s3)}
+.pickerModes button{flex:1}
+.pickerModes [aria-pressed=true]{background:var(--navy);color:white;--ring:white}
+.pickHelp,.pickActions,.proven{font:var(--text)/1.45 var(--label);color:var(--navy);padding:var(--s2) 0}
+.proven{background:var(--mist);border:1px solid var(--line);padding:var(--s1) var(--s2);gap:var(--s3);flex-wrap:wrap;font-size:var(--small)}
+.pickActions{border-bottom:1px solid var(--line);padding:6px 0}
+.picksTray:not(:empty){display:flex;flex-wrap:wrap;max-height:59px;overflow:auto;gap:var(--s1);padding-top:6px}
+.picksTray button{font-size:var(--small);padding:0 5px;min-height:24px;color:var(--navy)}
+.wordDialog .go{margin-top:0}
+.wordDialog .go:disabled{background:var(--face);color:var(--off);border-color:var(--raise)}
+.wordRow[role=checkbox] strong{text-decoration:none;color:var(--navy)}
+.wordRow[role=checkbox][aria-checked=true]{background:var(--success);box-shadow:inset 4px 0 var(--good)}
+.checkMark{display:flex;align-items:center;justify-content:center;border:2px inset var(--raise);background:var(--paper);width:16px;height:16px;color:var(--navy);flex:none}
+.checkMark svg{stroke-width:3}
+[aria-checked=false] .checkMark svg{visibility:hidden}
+.cutLink{width:100%;justify-content:space-between;padding:5px var(--s3);border-top:1px solid var(--line)}
+.cutLink b{margin-right:auto;color:var(--link);text-decoration:underline;text-underline-offset:2px}
+.cutLink:hover{background:var(--cream)}
+.cutLink span{font-size:var(--small);color:var(--quiet)}

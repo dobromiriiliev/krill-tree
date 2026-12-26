@@ -120,6 +120,22 @@ static NSString *webPath;
         }
         [self emit:@"copied" body:m[@"word"]];return;
     }
+    if([op isEqual:@"parent"]){
+        NSArray *labels=m[@"words"], *pairs=m[@"seen"];
+        if(![labels isKindOfClass:NSArray.class] || labels.count<2 || ![pairs isKindOfClass:NSArray.class])return;
+        for(id w in labels)if(!regex(w,@"^[a-z]{1,12}$"))return;
+        for(id p in pairs)if(![p isKindOfClass:NSArray.class] || [p count]!=2 ||
+            !regex(p[0],@"^[a-z]{1,10}$") || !regex(p[1],@"^[a-z]{1,12}$"))return;
+        if(busy||!engine.tree){[self emit:@"parent" body:@{@"id":m[@"id"],@"retry":@YES}];return;}
+        BOOL model=strict;
+        dispatch_async(queue,^{
+            @autoreleasepool {
+                NSDictionary *answer=self->engine.parent(labels,pairs,model);
+                [self emit:@"parent" body:@{@"id":m[@"id"],@"answer":answer}];
+            }
+        });
+        return;
+    }
     if(busy)return;
     if([op isEqual:@"select"] && [@[@0,@1,@3,@7] containsObject:m[@"limit"]]){
         limit=[m[@"limit"] integerValue];strict=[m[@"strict"] boolValue];[self run:NO];return;

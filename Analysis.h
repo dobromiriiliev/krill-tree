@@ -1,4 +1,5 @@
 #import "Archive.h"
+#import "Parent.hpp"
 // Keep complete answer labels. An initial "The " can be omitted.
 // Never turn a year or an alphanumeric title into an unrelated short word.
 static Key normalize(NSString *s,bool strict){
@@ -58,6 +59,32 @@ static NSDictionary *details(Tree &t,Key wordKey,bool strict){
     return @{@"word":ns(word(wordKey)),@"stem":ns(word(stem(wordKey,strict))),@"hits":hits,
              @"deep":@(r.deep),@"cost":@(r.cost),@"days":@(r.days),@"all":@(r.all),@"direct":@(r.direct),@"split":@(r.uncertain)};
 }
+// Compare the same shortlist across all prompts. Exclude exact and normalized
+// matches, other tiers, and ties for first place from the primary count.
+static NSArray *deepCutList(Tree &tree,NSDictionary *report){
+    NSMutableOrderedSet *words=[NSMutableOrderedSet orderedSet];
+    for(NSArray *profile in report[@"profiles"])[words addObject:profile[0]];
+    [words addObjectsFromArray:[report[@"words"] allKeys]];
+    NSMutableArray *out=[NSMutableArray array];
+    Scores scores;
+    for(NSString *name in words){
+        Key k=pack(str(name));tree.match(k,scores);
+        int sole=0,ties=0;
+        NSMutableOrderedSet *answers=[NSMutableOrderedSet orderedSet];
+        unsigned days=0;
+        for(int i=0;i<scores.count;i++){
+            int q=scores.slots[i];
+            const auto &h=scores.hits[q];
+            if(h.dist==0 || h.low!=85 || h.high!=85)continue;
+            if(!h.correction85()){++ties;continue;}
+            ++sole;days|=1u<<(q/7);
+            NSString *label=ns(h.a->label).lowercaseString;
+            if(regex(label,@"^[a-z]{1,12}$"))[answers addObject:label];
+        }
+        [out addObject:@{@"word":name,@"hits":@(sole),@"answers":answers.array,@"ties":@(ties),@"days":@(__builtin_popcount(days))}];
+    }
+    return out;
+}
 static NSDictionary *report(Tree &t,bool strict){
     NSMutableArray *qs=[NSMutableArray array];
     for(auto &p:t.prompts)[qs addObject:@{@"day":@(p.day),@"date":ns(p.date),@"text":ns(p.text),@"size":@(p.total),@"slot":@(p.slot)}];
@@ -78,7 +105,7 @@ static NSDictionary *report(Tree &t,bool strict){
     };
     auto best=t.best();
     NSArray *rank=list(best), *five=list(t.five()), *longer=list(t.longer());
-    for(string w:{"bonos","ronos","sonos","james"})add(pack(w));
+    for(string w:{"bonos","ronos","sonos","james","tonos","toros","tonas","tunos"})add(pack(w));
     // Greedily cover new prompts with two alternatives. Never count a prompt twice.
     vector<bool> used(t.prompts.size(),false);
     NSMutableArray *combo=[NSMutableArray array];
@@ -102,7 +129,7 @@ static NSDictionary *report(Tree &t,bool strict){
     // display payload by computing full matches only for the selected word.
     NSMutableArray *profiles=[NSMutableArray array];
     NSMutableSet *included=[NSMutableSet set];
-    auto profilesFor=[&](const vector<Result> &ranks,size_t n){
+    auto profilesFor=[&](const vector<Result> &ranks,size_t n,bool corrections=false){
         Scores sample;
         for(size_t i=0;i<min(n,ranks.size());++i){
             auto &r=ranks[i];NSString *label=ns(word(r.key));
@@ -111,12 +138,16 @@ static NSDictionary *report(Tree &t,bool strict){
             t.match(r.key,sample);
             string hitMask;
             for(int q=0;q<(int)t.prompts.size();q++)hitMask+=sample.hits[q].deep()?'1':'0';
-            ensure(count(hitMask.begin(),hitMask.end(),'1')==r.deep,@"Cluster vectors failed validation.");
+            ensure((corrections?sample.finish(r.key).corrected:count(hitMask.begin(),hitMask.end(),'1'))==r.deep,@"Cluster vectors failed validation.");
             [profiles addObject:@[label,ns(hitMask)]];
         }
     };
     profilesFor(best,160);profilesFor(t.five(),35);profilesFor(t.longer(),35);
-    return @{@"profiles":profiles,@"q":qs,@"tested":@(t.tested),@"rows":@(t.rows),@"words":words,@"rank":rank,@"five":five,@"longer":longer,@"combo":combo,@"strict":@(strict)};
+    profilesFor(t.clean(),32,true);profilesFor(t.cleanFive(),24,true);
+    NSDictionary *summary=@{@"profiles":profiles,@"q":qs,@"tested":@(t.tested),@"rows":@(t.rows),@"words":words,@"rank":rank,@"five":five,@"longer":longer,@"combo":combo,@"strict":@(strict)};
+    NSMutableDictionary *complete=[summary mutableCopy];
+    complete[@"deepCuts"]=deepCutList(t,summary);
+    return complete;
 }
 static uint64_t fingerprint(NSArray *days,bool strict){
     uint64_t k=111+strict;
@@ -128,12 +159,30 @@ class Engine {
 public:
     unique_ptr<Tree> tree;
     uint64_t loaded=0;
+    Estimates forecast;
+    Corrections predictions;
+    NSDictionary *parent(NSArray *labels,NSArray *pairs,bool strict){
+        vector<Key> targets;
+        Corrections observed;
+        for(NSString *w in labels)targets.push_back(pack(str(w)));
+        for(NSArray *pair in pairs)observed[pack(str(pair[0]))].insert(pack(str(pair[1])));
+        auto best=ParentSearch(strict,observed,forecast,predictions).solve(targets);
+        if(!best.key)return @{};
+        NSMutableArray *edges=[NSMutableArray array];
+        for(Key target:targets){
+            int d=distanceTo(stem(best.key,strict),stem(target,strict));
+            bool seen=observed[best.key].count(target);
+            [edges addObject:@{@"word":ns(word(target)),@"distance":@(d),@"seen":@(seen),
+                @"fits":@(d>0&&d<=budget(length(best.key),strict))}];
+        }
+        return @{@"root":details(*tree,best.key,strict),@"edges":edges,@"count":@(best.reached),@"recorded":@(best.recorded)};
+    }
     NSDictionary *run(NSArray *days,bool strict,Notify notify,BOOL force=NO){
         ensure(days.count>0,@"No answer files available yet. Refresh when online.");
         auto sig=fingerprint(days,strict);
-        NSString *file=[NSString stringWithFormat:@"report-v5-%llx.json",sig];
+        NSString *file=[NSString stringWithFormat:@"report-v6-%llx.json",sig];
         NSDictionary *r=force?nil:load(file);
-        if(![r isKindOfClass:NSDictionary.class] || !r[@"words"] || [r[@"q"] count]!=7*days.count)r=nil;
+        if(![r isKindOfClass:NSDictionary.class] || !r[@"words"] || ![r[@"deepCuts"] firstObject][@"answers"] || [r[@"q"] count]!=7*days.count)r=nil;
         if(!tree || loaded!=sig){
             tree.reset();
             auto next=make_unique<Tree>(strict);
@@ -144,20 +193,17 @@ public:
                 save(file,encoded(r));
             }
             next->compact();
+            forecast.clear();predictions.clear();
+            for(NSDictionary *item in r[@"deepCuts"]){
+                Key k=pack(str(item[@"word"]));forecast[k]=[item[@"hits"] intValue];
+                for(NSString *a in item[@"answers"])predictions[k].insert(pack(str(a)));
+            }
             loaded=sig;
             tree=std::move(next);
         }else if(!r){
             tree.reset();
             return run(days,strict,notify,YES);
         }
-        // Complete the Daily shortcuts for both fresh reports and 5.0 caches.
-        // The other three Daily spellings are already in the classic set.
-        NSMutableDictionary *words=[r[@"words"] mutableCopy];
-        for(NSString *w in @[@"tonos",@"toros",@"tonas",@"tunos"]){
-            if(!words[w])words[w]=details(*tree,pack(str(w)),strict);
-        }
-        NSMutableDictionary *display=[r mutableCopy];
-        display[@"words"]=words;
-        return display;
+        return r;
     }
 };

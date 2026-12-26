@@ -6,8 +6,8 @@
 <key>CFBundleName</key><string>Krill Tree</string>
 <key>CFBundleDisplayName</key><string>Krill Tree</string>
 <key>CFBundleIconFile</key><string>KrillTree.icns</string>
-<key>CFBundleVersion</key><string>6</string>
-<key>CFBundleShortVersionString</key><string>5.1</string>
+<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleShortVersionString</key><string>5.2</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>13.0</string>

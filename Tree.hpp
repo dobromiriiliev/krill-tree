@@ -64,11 +64,13 @@ struct Hit {
     const Answer *a=nullptr;
     int dist=10, tied=0, high=0, low=0;
     bool deep() const {return a && low>=85;}
+    bool correction85() const {return a && dist>0 && tied==1 && low==85;}
     bool split() const {return a && low<85 && high>=85;}
 };
 struct Result {
     Key key=0;
     int deep=0, days=0, cost=0, all=0, direct=0, uncertain=0;
+    int corrected=0, correctedDays=0;
     // Compare distinct prompts, dive breadth, then distance to the cluster.
     bool operator<(const Result &b)const{
         if(deep!=b.deep)return deep>b.deep;
@@ -120,7 +122,7 @@ struct Scores {
     }
     Result finish(Key typed,int skip=0) const {
         Result r{typed};
-        uint32_t days=0;
+        uint32_t days=0,correctionDays=0;
         for(int i=0;i<count;i++){
             int q=slots[i]; if(q<skip)continue;
             auto &h=hits[q];
@@ -130,9 +132,10 @@ struct Scores {
                 r.cost+=h.dist;
                 days|=1u<<(q/7);
                 if(!h.dist)++r.direct;
+                if(h.correction85()){++r.corrected;correctionDays|=1u<<(q/7);}
             } else if(h.split())r.uncertain++;
         }
-        r.days=__builtin_popcount(days);
+        r.days=__builtin_popcount(days);r.correctedDays=__builtin_popcount(correctionDays);
         return r;
     }
 };
@@ -151,6 +154,7 @@ class Tree {
     int epoch=0;
     array<array<vector<State>,27>,11> scratch;
     Best allBest{1000}, fiveBest{40}, longBest{150}, seeds{13000};
+    Best cleanBest{32},shortClean{24};
     Scores temp;
     vector<int> buckets, seen;
     struct Link {int id,next;};
@@ -178,6 +182,12 @@ class Tree {
         allBest.add(r);
         if(length(typed)==5)fiveBest.add(r);
         if(length(typed)>=8)longBest.add(r);
+        // The dedicated 85-point board excludes all ties and direct answers.
+        if(r.corrected){
+            Result exact85{typed,r.corrected,r.correctedDays};
+            cleanBest.add(exact85);
+            if(length(typed)==5)shortClean.add(exact85);
+        }
     }
     void descend(const vector<State>& states,Key key,int n){
         // One prefix can arise through repeated-letter edits. A node's
@@ -343,6 +353,8 @@ public:
         vector<int>().swap(buckets);vector<int>().swap(seen);
         vector<Link>().swap(links);
     }
+    vector<Result> clean()const{return cleanBest.list();}
+    vector<Result> cleanFive()const{return shortClean.list();}
     vector<Result> best()const{return allBest.list();}
     vector<Result> five()const{return fiveBest.list();}
     vector<Result> longer()const{return longBest.list();}

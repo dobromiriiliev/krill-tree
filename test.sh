@@ -10,3 +10,4 @@ node verified.test.cjs
 node trials.test.cjs
 node cluster.test.cjs
 node words.test.cjs
+node parent.test.cjs

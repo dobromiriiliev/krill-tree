@@ -248,3 +248,44 @@ dialog .go{margin-top:var(--s3)}
 #wordContext{margin-left:var(--s3);font:var(--small) var(--label)}
 #pickerK:not([hidden]){display:flex;align-items:center;gap:var(--s1)}
 #pickerK select{min-width:52px}
+.wordDialog{width:min(680px,94%)}
+.pickerModes,#selection,#listTools{flex:none}
+.wordDialog #wordRows{height:min(355px,calc(88vh - 226px))}
+.wordDialog:has(#solveParent) #wordRows{height:min(335px,calc(88vh - 308px))}
+.wordDialog:has(.proven) #wordRows{height:min(340px,calc(88vh - 258px))}
+.familySummary{display:grid;gap:var(--s1);padding:var(--s2) var(--s3);background:var(--mist);color:var(--navy);border-bottom:1px solid var(--line)}
+.familySummary b{font:bold var(--lead) var(--display)}
+.familySummary span,.branchInfo p{font:var(--text)/1.4 var(--label);color:var(--quiet)}
+.familySummary.partial{background:var(--cream);color:var(--careful)}
+.treePane{display:grid;grid-template-columns:30% 70%;align-items:start;max-height:350px;overflow:auto;min-height:188px;padding:var(--s2) var(--s3)}
+.branchRoot{width:100%;display:flex;align-items:center;position:sticky;top:0;height:100%;max-height:330px}
+.branchRoot>div{width:86%;padding:var(--s2) var(--s1);text-align:center;color:var(--navy);background:var(--cream);border:1px solid var(--orange)}
+.branchRoot strong{display:block;font:bold clamp(16px,1.8vw,23px)/1.4 var(--display);overflow-wrap:anywhere}
+.branchRoot small,.branchRoot button{font-size:var(--small)}
+.branchRoot:after,.targetBranch:before{content:"";height:1px;background:var(--blue)}
+.branchRoot:after{flex:1}
+.targetRows{align-self:stretch;display:grid;grid-auto-rows:minmax(48px,1fr)}
+.targetBranch{position:relative;display:grid;grid-template-columns:1fr 54px 118px 16px;text-align:left;padding-left:8%;align-items:center;gap:var(--s1);min-width:0}
+.targetBranch:before{position:absolute;left:0;top:50%;width:6.5%}
+.targetBranch:after{content:"";position:absolute;top:0;left:0;bottom:0;width:1px;background:var(--blue)}
+.targetBranch:first-child:after{top:50%}
+.targetBranch:last-child:after{bottom:50%}
+.targetBranch strong{position:relative;color:var(--navy);font-size:var(--read);overflow-wrap:anywhere}
+.targetBranch strong:before{content:"";width:9px;height:9px;position:absolute;left:calc(-1 * var(--s3) - 3px);top:calc(50% - 5px);background:var(--blue);border:1px solid var(--navy)}
+.targetBranch span,.targetBranch b{font:var(--small)/1.4 var(--label);color:var(--quiet)}
+.targetBranch b{color:var(--navy);font-weight:bold}
+.targetBranch.verified b{color:var(--good)}
+.targetBranch.verified strong:before{background:var(--good)}
+.targetBranch.spelling strong:before{background:var(--amber)}
+.targetBranch.outside strong:before{background:var(--paper)}
+.targetBranch.outside b{color:var(--bad)}
+.targetBranch:hover,.targetBranch[aria-pressed=true]{background:linear-gradient(to right,transparent 5%,var(--cream) 5%)}
+.branchInfo{background:var(--mist);border-top:1px solid var(--line);padding:var(--s3);display:grid;grid-template-columns:44% 1fr;gap:var(--s3);color:var(--navy);font:var(--text)/1.4 var(--label)}
+.branchInfo>div{min-width:0;overflow-wrap:anywhere}
+.branchInfo p,.branchInfo button{margin-top:var(--s1)}
+.branchInfo .alignment{margin:var(--s1) 0 0}
+.branchInfo .alignment div{margin:1px 0;gap:1px}
+.branchInfo .alignment b{width:17px;font-size:14px;line-height:22px}
+.branchInfo .alignment b.equal{background:white}
+.cutPanel h4{padding:6px var(--s3);font:bold var(--text) var(--label);background:var(--band)}
+.cutPanel .note{background:var(--paper)}

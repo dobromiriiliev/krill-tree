@@ -54,7 +54,8 @@ function openWord(word,view){
  if(state.d.words[word]){choose(word);return}
  state.draft=word;draw();predict();
 }
-function choose(word){
+function choose(word,keepParent=false){
+ if(!keepParent)state.parent=null;
  clearTimeout(delay);waiting='';state.pick=word;state.draft=null;resetGroup();draw();
 }
 function predict(){
@@ -83,6 +84,7 @@ document.addEventListener('keydown',e=>{
  if(['Enter',' '].includes(e.key)&&e.target.matches('svg [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
 function receive(event,value){
+ if(event==='parent')return parentReceived(value);
  if(event==='daily'){daily=value;if(['rates','verified'].includes(state.view))draw();return}
  if(event==='surface'){
   const img=$('.dailyframe');if(img&&value.number===+img.dataset.n&&value.angle===board.angle){
@@ -106,9 +108,18 @@ function receive(event,value){
    if(custom&&!d.words[custom])state.draft=custom;
    state.pick=custom&&d.words[custom]?custom:d.rank[0];state.day=0;state.index=0;state.filter='rank';state.more=false;resetGroup()
   }else if(!d.words[state.pick])d.words[state.pick]=state.d.words[state.pick];
-  state.d=d;state.m=m;if(!same)renderChoices(true);draw();
-  if(state.draft)delay=setTimeout(predict,70);
+  state.d=d;state.m=m;
+  const active=state.parent;
+  if(!same){
+   state.parent=null;
+   renderChoices(true);
+  }
+  draw();
+  if(state.pendingParent?.retry)requestParent(state.pendingParent.targets);
+  else if(!same&&active&&state.view==='tree'&&!$('#wordRows'))requestParent(state.targets);
+  if(state.draft&&!state.pendingParent)delay=setTimeout(predict,70);
  }else if(event==='error'){
+  if(state.pendingParent?.retry){state.pendingParent=null;if($('#solveParent'))syncSelection()}
   if(state.d||state.view==='rates'||state.view==='verified'){draw();notice(value)}
   else{$('#page').innerHTML=loading(value);document.body.classList.remove('busy')}
  }
@@ -147,12 +158,39 @@ document.addEventListener('click',e=>{
   case 'more':state.more=!state.more;break;
   case 'pick':return choose(word);
   case 'words':return showWords();
+  case 'findParent':return showWords('multi');
+  case 'bestCuts':return showWords('best');
+  case 'pickerMode':return pickerMode(v);
+  case 'toggleTarget':return toggleTarget(word);
+  case 'clearTargets':state.pendingParent=null;picker.targets.clear();syncSelection();$('#findWord').focus();return;
+  case 'example':{
+   state.pendingParent=null;picker.targets=new Set(['toro','toho','togo']);
+   $('#findWord').value='';picker.filter='answers';$('[data-change=wordFilter]').value='answers';
+   renderChoices();return;
+  }
+  case 'solveParent':return requestParent(picker.targets);
+  case 'diveTree':state.parent=null;draw();return;
+  case 'edge':{
+   state.edge=+i;
+   const y=$('.treePane').scrollTop;
+   draw();$('.treePane').scrollTop=y;$('[data-act=edge][data-i="'+i+'"]').focus({preventScroll:true});return;
+  }
+  case 'edgeEvidence':{
+   const info=branchInfo(state.parent.edges[state.edge],state.parent.root,joinedTests());
+   if(info.row)showEvent(info.row);
+   return;
+  }
+  case 'showCut':
+   if($('#popup').open)$('#popup').close();
+   live.mode='all';live.find=word;live.outcome='top';state.view='verified';window.scrollTo(0,0);draw();return;
   case 'destination':
    picker.view=v;$('#pickerK').hidden=v!=='k';
    for(const btn of document.querySelectorAll('[data-act=destination]'))btn.setAttribute('aria-pressed',btn===b);
    return;
   case 'openWord':
-   if(picker.view==='k')state.k=+$('[data-change=pickerCount]').value;
+   if(picker.mode==='multi')return toggleTarget(word);
+   if(picker.mode==='best')picker.view='tree';
+   else if(picker.view==='k')state.k=+$('[data-change=pickerCount]').value;
    $('#popup').close();window.scrollTo(0,0);
    openWord(word,picker.view);$('#typed').focus({preventScroll:true});$('#typed').select();return;
   case 'quickWord':
@@ -196,6 +234,7 @@ document.addEventListener('change',e=>{
 $('#popup').addEventListener('close',()=>{
  const dlg=$('#popup');
  if(dlg.open)return;
+ if(dlg.classList.contains('wordDialog'))state.pendingParent=null;
  dlg.classList.remove('evidenceDialog','wordDialog');dlg.removeAttribute('aria-labelledby');dlg.replaceChildren();
 });
 draw();send('start');

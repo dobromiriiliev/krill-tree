@@ -1,26 +1,34 @@
-# Krill Tree 5.1
+# Krill Tree 5.2
 
-**Which words does [Krillion](https://krillion.io/) autocorrect into Deep Cuts?** Krill Tree is a Mac app that lets you test one word across past dives and see how often it earned 85 points in real games.
+**[Download Krill Tree 5.2 for Mac](https://github.com/dobromiriiliev/krill-tree/releases/download/v5.2/Krill-Tree-5.2-macOS.zip)** · [macOS blocked the app?](#if-macos-blocks-krill-tree) · [Release notes](https://github.com/dobromiriiliev/krill-tree/releases/tag/v5.2)
 
-**[Download Krill Tree 5.1 for Mac](https://github.com/dobromiriiliev/krill-tree/releases/download/v5.1/Krill-Tree-5.1-macOS.zip)** · **[macOS blocked the app?](#if-macos-blocks-krill-tree)** · [Get started](#get-started) · [Word list and K-means](#word-list-and-k-means) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
+Krill Tree helps you find one word that [Krillion](https://krillion.io/) can autocorrect to several Deep Cuts. Pick the answers you want, follow the branches to see which corrections worked in real games, or browse words ranked by their predicted 85-point hits.
 
-**TONOS scored 3 Deep Cuts in 7 prompts (42.9%)** in the included Endless #1 sample. Krillion turned the same word into **Toro**, **Toho** and **Togo**, each worth 85 points. This rate covers one dive, including replays.
+**One word, three Deep Cuts.** In the included Endless #1 sample, Krillion corrected **TONOS** to **Toro** for wine varieties, **Toho** for interjections and **Togo** for coastal nations. Each earned 85 points on a different prompt.
 
-[![Krill Tree 5.1 showing TONOS selected, three 85-point peaks and the seven individual game results.](docs/deep-cut-rates.png)](docs/deep-cut-rates.png)
+[![The shared parent tree connects TONOS to three recorded 85-point answers. The panel alongside lists recorded and predicted Deep Cuts.](docs/shared-parent.png)](docs/shared-parent.png)
+
+## New in 5.2
+
+- **[Find a shared parent](#find-a-shared-parent)** lets you check multiple answers, keep your picks as you search and find the closest word to type.
+- **[Inspect each branch](#how-to-read-a-branch)** to see the letter changes and the supporting prompt. If one word can only reach some answers, the tree keeps the misses visible.
+- **[Best Deep Cuts](#best-deep-cuts)** separates recorded 85-point corrections from local predictions. Filter for five-letter words or select a suggestion to open its tree.
+
+[Get started](#get-started) · [Word list and K-means](#word-list-and-k-means) · [Screenshots](#screenshots) · [How scoring works](#how-scoring-works) · [Build from source](#build-from-source)
 
 ## Get started
 
-Download the ZIP, unzip it and open **Krill Tree** on macOS 13 or later. The ZIP includes a universal build for Apple silicon and Intel Macs. If you see a verification warning, follow the [macOS opening instructions](#if-macos-blocks-krill-tree).
+Krill Tree runs on **macOS 13 or later**, on Apple silicon and Intel Macs. [Download the ZIP](https://github.com/dobromiriiliev/krill-tree/releases/download/v5.2/Krill-Tree-5.2-macOS.zip), unzip it and drag **Krill Tree** to **Applications**. Open the app and follow the [macOS opening instructions](#if-macos-blocks-krill-tree) if you see a verification warning.
 
-1. **Check a real result.** In **Deep Cut rates**, choose **Endless #1** and **All attempts**, then select **TONOS**. The rows below show all seven prompts, including the four misses.
-2. **Pick a word.** Press **⌘L** to choose a word for **Match tree**, or type your own in **Test a word**. Each branch shows a possible answer for one prompt. Pick a branch to see the spelling changes.
-3. **Try it in Krillion.** Choose **Copy & open Krillion** and paste the word in the game. Krillion handles the actual correction and scoring.
+1. **Recreate the tree above.** Once the archive loads, click **Find parent** → **Try Toro, Toho & Togo** → **Find parent**.
+2. **Check the evidence.** Select the **Toro** branch, then **Show game result** to see the original prompt and score.
+3. **Try a word in Krillion.** In **Match tree**, choose **Copy & open Krillion** and paste the word into the game. Krillion decides the correction and score for that prompt.
 
 The sample results open immediately. The first archive analysis can take a little time. [Automatic guest testing](#optional-guest-testing) is off on a fresh install.
 
 ## If macOS blocks Krill Tree
 
-The Mac download has an ad hoc signature and no Apple notarization. Use these steps only if macOS **cannot verify the developer** or **cannot check the app for malicious software**, and you trust the [original GitHub release](https://github.com/dobromiriiliev/krill-tree/releases/tag/v5.1) and are confident the download is intact.
+The Mac download has an ad hoc signature and no Apple notarization. Use these steps only if macOS **cannot verify the developer** or **cannot check the app for malicious software**, and you trust the [original GitHub release](https://github.com/dobromiriiliev/krill-tree/releases/tag/v5.2) and are confident the download is intact.
 
 1. Unzip the download, drag **Krill Tree** to **Applications** and double-click it. If the verification warning appears, dismiss it with **Done** or **Cancel**.
 2. Choose **Apple menu → System Settings → Privacy & Security**. Scroll down to **Security** and find the message naming **Krill Tree**.
@@ -29,6 +37,33 @@ The Mac download has an ad hoc signature and no Apple notarization. Use these st
 **Can’t see Open Anyway?** It appears for about an hour after an opening attempt. Try opening Krill Tree again, then return to Settings. On a managed Mac, your administrator may restrict this option.
 
 **Stop if macOS says the app is damaged, will damage your computer, or contains malware.** Leave that warning in place. See [Apple’s guide to opening Mac apps safely](https://support.apple.com/en-us/102445) and [its instructions for an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac). You can also [build Krill Tree from source](#build-from-source).
+
+## Find a shared parent
+
+1. Click **Find parent** on the home screen, or press **⌘L** and choose **Find parent**.
+2. Check two or more target words. Switch to **Deep Cut answers** for recorded and predicted answers. You can search again without losing your selection. To add a missing target, type up to 12 English letters and select the new row.
+3. Click **Find parent** or press **⌘Return**. The root shows the word to type. Select a branch to see the spelling changes and any supporting prompt. Choose **Edit selection** to change targets or **View dive** for the usual seven-prompt tree.
+
+[![The Find parent tab with Togo, Toho and Toro checked in the searchable Deep Cut answers list.](docs/choose-targets.png)](docs/choose-targets.png)
+
+### How to read a branch
+
+- **Recorded** means Krillion actually corrected this parent to that answer. The score belongs to the specific prompt shown.
+- **Predicted** means the archive has a unique nearest answer for the matching prompt.
+- **Spelling only** means the edit distance fits, but no unique correction to that target has been found in the selected prompts or the recorded games.
+- **Out of range** or **Same stem** marks a miss. If a full match is impossible, the tree shows the largest reachable subset and keeps the missed targets visible.
+
+The search explores spelling prefixes up to ten letters, including invented words. It excludes the chosen targets as inputs. It favors the most reachable targets, then the most recorded corrections. Next it minimizes the longest branch and then the sum of edits across reachable targets. Ties favor support from the archive shortlist, more predicted 85s, shorter words and finally alphabetical order. A recorded correction can establish a match beyond the model’s edit limit. A single guess can yield different answers on different prompts.
+
+## Best Deep Cuts
+
+Click **Best Deep Cuts** on the home screen or in **Word list**. Select a word in **Recorded 85s** to inspect the game results. The count uses distinct prompts, so replaying one prompt cannot inflate it. Select a word in the prediction table to explore its tree.
+
+In the ten saved dives below, **VARANGAS** leads with **25 predicted Deep Cuts in 70 prompts**. Three other words tied on hits, but VARANGAS reached all ten dives. These estimates change with the archive and spelling model.
+
+[![Best Deep Cuts lists recorded words above predictions. VARANGAS reaches ten dives and MASHERAS, NARANGAS and ZARANGAS each reach nine.](docs/best-cuts.png)](docs/best-cuts.png)
+
+The prediction list counts a prompt only if the nearest answer is unique, needs at least one edit and is worth exactly 85 points. Equal counts favor more dives reached, then shorter words and alphabetical order. Use **5 letters** to find short options. The broader **All 85+ hits** total also includes direct matches, safe ties and the 100-point tier. Game aliases and competing answers can change what Krillion accepts.
 
 ## Word list and K-means
 
@@ -46,13 +81,17 @@ Select a screenshot to see it at full size.
 
 ### Recorded game results
 
+In **Deep Cut rates**, choose **Endless #1** and **All attempts**, then select **TONOS**. The sample covers a single dive including replays. TONOS earned a Deep Cut on **3 of 7 prompts (42.9%)**. The rows beneath the chart show all four misses too.
+
+[![Deep Cut rates for TONOS with three 85-point peaks and all seven game results.](docs/deep-cut-rates.png)](docs/deep-cut-rates.png)
+
 Search for `tonos` under **Verified** with **Scored** selected. Choose a row to inspect the correction, prompt and points. Switch to **All** to include misses.
 
 [![Verified search results for TONOS showing Toro for wine varieties, Toho for interjections and Togo for coastal nations.](docs/verified.png)](docs/verified.png)
 
 ### Local predictions
 
-These four views use the same spelling, **marandas**, across ten saved dives. The model estimates 35 hits in 70 prompts. The **Verified** tab shows what Krillion actually awarded.
+These views follow **MARANDAS** across ten saved dives. The model estimates **35 hits at 85 points or more** in 70 prompts. Of those, **23** meet the narrower [Best Deep Cuts](#best-deep-cuts) criteria.
 
 | Match tree | Rule tree |
 | --- | --- |
@@ -66,7 +105,7 @@ These four views use the same spelling, **marandas**, across ten saved dives. Th
 
 **Deep Cut rates** count a hit only when Krillion suggests a different spelling and awards exactly 85 points for that answer. Other scores, direct matches, spelling warnings and explicit misses count as trials. A 100-point answer has its own tier. Unknown responses are excluded. Replays count each word once per prompt. A dash means no conclusive trials.
 
-**Local predictions** include both the 85- and 100-point tiers. A spelling trie searches short candidates by edit distance. Longer candidates use a guided search that can miss a better spelling. Classic generally drops a final s and permits a second edit for words of eight to ten letters. Strict keeps the s and allows at most one edit. Neither model has access to Krillion’s private aliases.
+**The standard Match tree and Rankings** include both the 85- and 100-point tiers. A spelling trie searches short candidates by edit distance. Longer candidates use a guided search that can miss a better spelling. Classic generally drops a final s and permits a second edit for words of eight to ten letters. Strict keeps the s and allows at most one edit. Neither model has access to Krillion’s private aliases.
 
 **K-means** groups answers by shared letter pairs or parent words by the prompts they cover. The app tries ten starting arrangements and keeps the one with the smallest sum of squared distances to the group centers. Principal component analysis projects the groups into two or three dimensions. The closest member to each center gives the group its label.
 
@@ -119,9 +158,9 @@ The classic desktop layout uses Trebuchet MS, Verdana and Tahoma, local pixel ic
 
 ## Test and contribute
 
-With Node.js and Apple's Command Line Tools installed, run `./test.sh`. The tests use historical and synthetic inputs and do not play a live game. To check the clustering against saved reports after an archive sync, run `node cluster.test.cjs "$HOME/Library/Application Support/Krill Tree"/report-v5-*.json`.
+With Node.js and Apple's Command Line Tools installed, run `./test.sh`. The tests use historical and synthetic inputs and do not play a live game. To check the clustering against saved reports after an archive sync, run `node cluster.test.cjs "$HOME/Library/Application Support/Krill Tree"/report-v6-*.json`.
 
-The native application starts in `App.mm`. Search and scoring live in `Tree.hpp` and `Analysis.h`. `Runner.mm`, `Driver.js` and `ui/trials.js` handle guest testing. The interface follows atomic design, starting with shared controls in `ui/atoms.js` and `ui/molecules.js`.
+Run the same report check with `node parent.test.cjs` to validate 85-point predictions. The shared parent search lives in `Parent.hpp` and the results view in `ui/parent.js`. The native application starts in `App.mm`. Search and scoring live in `Tree.hpp` and `Analysis.h`. `Runner.mm`, `Driver.js` and `ui/trials.js` handle guest testing. The interface follows atomic design, starting with shared controls in `ui/atoms.js` and `ui/molecules.js`.
 
 Issues and pull requests are welcome. Include a minimal example and the checks you ran. Leave personal game logs, cookies, downloaded answer sheets and build products out of contributions.
 
